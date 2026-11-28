@@ -83,10 +83,8 @@ export const LEADERS = [
     role: 'Director · Associate Director',
     bio: 'Directing project operations, architectural detailing, multi-trade logistics, and bespoke interior execution, drawing from 30+ years of ancestral finishing and carpentry mastery.',
     credentials: ['30+ Yrs Interior Pedigree', 'Turnkey Operations'],
-    image:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuCGXuHI2YDF3E8R3J81YPJarPYgqNPf3-chZrz7cpvrgpNrsllHn_b9SdqsRBe6EDcmvhVlZfw1keUEVwYZrt9N0d0DYDzjMwQawxm-vIj71FsmVxGdG83VDgSU8enYS8UcyRbAXShNto5uu-JW4r3INwMcnRWhgskDOmvuJaEajlyUuTkeFoi-031SfYwZh9UTXEy2ShsqvnzebHP9R2DGAy7agfwiXZ2YACysspnb',
-    imageAlt:
-      'Jagadeesh, Associate Director inspecting bespoke teakwood paneling and architectural plans',
+    image: '/owner_images/jagadeesh.jpeg',
+    imageAlt: 'Portrait of Jagadeesh, Director and Associate Director of AV Murugan Constructions',
     initials: 'J',
   },
 ];
