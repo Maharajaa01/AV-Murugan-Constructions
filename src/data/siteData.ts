@@ -71,10 +71,9 @@ export const LEADERS = [
     role: 'Founder · Chief Executive & Managing Director',
     bio: "Spearheading the firm's strategic construction footprint, onsite safety standards, and civil engineering execution since 2019, upholding uncompromised material quality and lifetime structural durability.",
     credentials: ['25+ Structures Executed', 'Civil Planning Head'],
-    image:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuBQZwngwvjSW8n8-u7CgMhbrl9AW-f1niZxkAGFDlLRLc1xF11UeJxmpzyiIgfDOP2s_d9FqhgUVuUL3RG0kvmFtwMaudvLdqYxZSboaW0p5rh5srftZAXg25VeadD2RnX86B-ptc0fcoraho57DXKiAhVfp3Sp2KRDluB6TrsNGc559KjaX25i1A9VGtswYuJ_t3NZx7fhnedWRyA8Tjs8ysKU4p6hH_ZHR_2NiWYH',
-    imageAlt:
-      'AV Murugan, Chief Executive and Managing Director standing in architectural studio with project blueprints',
+    image: '/owner_images/av_murugan.jpeg',
+    imageAspect: '721 / 1206',
+    imageAlt: 'Portrait of AV Murugan, Founder, Chief Executive and Managing Director of AV Murugan Constructions',
     initials: 'AVM',
   },
   {
@@ -84,6 +83,7 @@ export const LEADERS = [
     bio: 'Directing project operations, architectural detailing, multi-trade logistics, and bespoke interior execution, drawing from 30+ years of ancestral finishing and carpentry mastery.',
     credentials: ['30+ Yrs Interior Pedigree', 'Turnkey Operations'],
     image: '/owner_images/jagadeesh.jpeg',
+    imageAspect: '886 / 955',
     imageAlt: 'Portrait of Jagadeesh, Director and Associate Director of AV Murugan Constructions',
     initials: 'J',
   },

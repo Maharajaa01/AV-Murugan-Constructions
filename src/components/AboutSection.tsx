@@ -98,13 +98,17 @@ export function AboutSection() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-10">
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-8 lg:gap-10">
             {LEADERS.map((leader) => (
               <div
                 key={leader.id}
                 className="flex flex-col sm:flex-row items-center sm:items-start gap-6 p-7 sm:p-8 bg-surface-container border border-outline-variant/40 rounded-xl shadow-sm"
               >
-                <div className="w-32 h-32 sm:w-36 sm:h-36 shrink-0 rounded-lg overflow-hidden bg-surface-container-highest border border-outline-variant/50">
+                {/* Large portrait shown at the photo's own proportions, so the full image is visible (no cropping). */}
+                <div
+                  className="w-56 sm:w-60 shrink-0 rounded-lg overflow-hidden bg-surface-container-highest border border-outline-variant/50 shadow-md"
+                  style={{ aspectRatio: leader.imageAspect }}
+                >
                   <ArchitecturalImage
                     src={leader.image}
                     alt={leader.imageAlt}
