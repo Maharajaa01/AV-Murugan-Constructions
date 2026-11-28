@@ -1,12 +1,38 @@
 import { ArrowRight, Building2, Compass, IndianRupee } from 'lucide-react';
+import { lazy, Suspense, useMemo } from 'react';
 import { HERO_IMAGE, HERO_METRICS } from '../data/siteData';
+
+// The 3D hero (three.js + R3F + GSAP) is split into its own chunk and never blocks first paint.
+const Hero3D = lazy(() => import('./hero3d/Hero3D'));
+
+function canUse3D(): boolean {
+  if (typeof window === 'undefined') return false;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+  try {
+    const c = document.createElement('canvas');
+    return !!(c.getContext('webgl2') || c.getContext('webgl'));
+  } catch {
+    return false;
+  }
+}
 
 interface HeroSectionProps {
   onStartProject: () => void;
   onExploreProjects: () => void;
 }
 
-export function HeroSection({ onStartProject, onExploreProjects }: HeroSectionProps) {
+export function HeroSection(props: HeroSectionProps) {
+  const use3D = useMemo(canUse3D, []);
+  if (!use3D) return <StaticHero {...props} />;
+  return (
+    <Suspense fallback={<StaticHero {...props} />}>
+      <Hero3D {...props} />
+    </Suspense>
+  );
+}
+
+/** Original photographic hero — fallback for reduced-motion / no-WebGL visitors and while the 3D chunk loads. */
+function StaticHero({ onStartProject, onExploreProjects }: HeroSectionProps) {
   return (
     <section
       id="hero"
