@@ -56,7 +56,7 @@ export function AboutSection() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
               <div className="flex flex-col p-5 bg-surface-container-low border border-outline-variant/40 rounded-lg">
                 <span className="font-display text-2xl font-bold text-on-surface tabular-nums">
-                  20+
+                  25+
                 </span>
                 <span className="text-xs sm:text-sm text-on-surface-variant mt-1">
                   Built Landmark Assets

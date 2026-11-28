@@ -60,11 +60,9 @@ function StaticHero({ onStartProject, onExploreProjects }: HeroSectionProps) {
             </span>
           </div>
 
-          <h1 className="font-display text-[clamp(2.25rem,4.5vw,4rem)] font-medium text-white tracking-tight leading-[1.08] mb-6 max-w-3xl">
-            We don’t just build structures.{' '}
-            <span className="text-primary-fixed italic font-normal block sm:inline">
-              We build your future.
-            </span>
+          <h1 className="font-display text-[clamp(2rem,4.5vw,4rem)] font-medium text-white tracking-tight leading-[1.08] mb-6 max-w-4xl text-balance">
+            <span className="block">We don’t just build structures.</span>
+            <span className="block text-primary-fixed italic font-normal">We build your future.</span>
           </h1>
 
           <p className="text-base sm:text-lg text-inverse-on-surface/85 max-w-2xl font-light mb-9 leading-relaxed">

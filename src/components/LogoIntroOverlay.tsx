@@ -2,8 +2,37 @@ import { useEffect, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { BRAND_LOGO_URL } from './BrandEmblem';
 
+/** Shown once per browser session; the hero animation waits for this event before it starts. */
+export const INTRO_SEEN_KEY = 'av-intro-seen';
+export const INTRO_DONE_EVENT = 'av-intro-done';
+
+function shouldSkipIntro(): boolean {
+  try {
+    return (
+      window.sessionStorage.getItem(INTRO_SEEN_KEY) === '1' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
+  } catch {
+    return false;
+  }
+}
+
 export function LogoIntroOverlay() {
-  const [phase, setPhase] = useState<'entering' | 'revealed' | 'exiting' | 'done'>('entering');
+  const [phase, setPhase] = useState<'entering' | 'revealed' | 'exiting' | 'done'>(() =>
+    shouldSkipIntro() ? 'done' : 'entering'
+  );
+
+  // Mark as seen and tell the hero it can start as soon as the curtain begins to lift.
+  useEffect(() => {
+    if (phase === 'exiting' || phase === 'done') {
+      try {
+        window.sessionStorage.setItem(INTRO_SEEN_KEY, '1');
+      } catch {
+        /* storage unavailable: intro simply shows again next visit */
+      }
+      window.dispatchEvent(new Event(INTRO_DONE_EVENT));
+    }
+  }, [phase]);
 
   useEffect(() => {
     const enterTimer = window.setTimeout(() => {
@@ -12,11 +41,11 @@ export function LogoIntroOverlay() {
 
     const exitTimer = window.setTimeout(() => {
       setPhase((current) => (current === 'done' || current === 'exiting' ? current : 'exiting'));
-    }, 2400);
+    }, 1500);
 
     const doneTimer = window.setTimeout(() => {
       setPhase('done');
-    }, 3150);
+    }, 2150);
 
     return () => {
       window.clearTimeout(enterTimer);
@@ -51,6 +80,7 @@ export function LogoIntroOverlay() {
   return (
     <aside
       aria-label="Brand Presentation"
+      aria-hidden={isExiting}
       className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#17171B] text-inverse-on-surface transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
         isExiting ? '-translate-y-full pointer-events-none' : 'translate-y-0'
       }`}
@@ -153,7 +183,7 @@ export function LogoIntroOverlay() {
         <div className="mt-8 flex items-center justify-center">
           <div className="w-40 h-1 bg-white/15 rounded-full overflow-hidden">
             <div
-              className={`h-full bg-primary-container transition-all duration-[2200ms] ease-out ${
+              className={`h-full bg-primary-container transition-all duration-[1400ms] ease-out ${
                 isRevealed ? 'w-full' : 'w-0'
               }`}
             />

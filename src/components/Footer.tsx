@@ -1,4 +1,6 @@
 import { Camera, Mail, Phone } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { BUSINESS_ADDRESS_LINES, BUSINESS_PHONE_DISPLAY } from '../data/siteData';
 import { BrandEmblem } from './BrandEmblem';
 
 interface FooterProps {
@@ -10,7 +12,7 @@ export function Footer({ onNavigate }: FooterProps) {
 
   return (
     <footer className="w-full bg-[#17171B] text-inverse-on-surface border-t border-primary-container/25">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 pt-16 pb-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 pt-16 pb-28 md:pb-10">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8 pb-12 border-b border-white/10">
           {/* Brand Column */}
           <div className="lg:col-span-4 flex flex-col">
@@ -77,23 +79,19 @@ export function Footer({ onNavigate }: FooterProps) {
             </h4>
             <ul className="space-y-2.5 text-sm">
               {[
-                'Custom Luxury Villas',
-                'Structural & Civil Engineering',
-                'Architectural Turnkey Execution',
-                'Interior Monolith Craftsmanship',
-                'Teakwood Joinery & False Ceilings',
-              ].map((serviceLabel) => (
+                ['Custom Luxury Villas', 'building-construction'],
+                ['Structural & Civil Engineering', 'building-construction'],
+                ['Architectural Turnkey Execution', 'building-construction'],
+                ['Interior Monolith Craftsmanship', 'interior-decoration'],
+                ['Teakwood Joinery & False Ceilings', 'wood-works'],
+              ].map(([serviceLabel, slug]) => (
                 <li key={serviceLabel}>
-                  <a
-                    href="#services-grid"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      onNavigate('services-grid');
-                    }}
+                  <Link
+                    to={`/services/${slug}`}
                     className="text-inverse-on-surface/75 hover:text-white transition-colors"
                   >
                     {serviceLabel}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -106,11 +104,12 @@ export function Footer({ onNavigate }: FooterProps) {
             </h4>
             <address className="not-italic text-sm text-inverse-on-surface/75 leading-relaxed space-y-2">
               <div>Civil Engineering &amp; Design Studio</div>
-              <div>Metro Boulevard Avenue, Phase 2</div>
-              <div>Tamil Nadu, India – 600001</div>
+              {BUSINESS_ADDRESS_LINES.map((line) => (
+                <div key={line}>{line}</div>
+              ))}
               <div className="pt-2 flex items-center gap-2 text-inverse-on-surface/90 font-medium tabular-nums">
                 <Phone className="w-3.5 h-3.5 text-primary-fixed shrink-0" />
-                <span>+91 94430 00000</span>
+                <span>{BUSINESS_PHONE_DISPLAY}</span>
               </div>
               <div className="flex items-center gap-2 text-inverse-on-surface/90 font-medium">
                 <Mail className="w-3.5 h-3.5 text-primary-fixed shrink-0" />

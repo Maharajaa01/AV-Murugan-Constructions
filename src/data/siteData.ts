@@ -31,7 +31,7 @@ export interface PortfolioProject {
 }
 
 export interface ExecutionGrade {
-  id: 'essential' | 'premium' | 'luxury';
+  id: 'essential';
   label: string;
   rate: number;
   summary: string;
@@ -43,7 +43,7 @@ export const HERO_IMAGE = '/src/assets/images/hero_luxury_villa_1795876717949.jp
 export const HERO_METRICS = [
   {
     id: 'buildings',
-    value: '20+',
+    value: '25+',
     unit: 'Completed',
     description: 'Buildings Constructed (2019 – Present)',
     icon: 'building',
@@ -57,7 +57,7 @@ export const HERO_METRICS = [
   },
   {
     id: 'pricing',
-    value: '₹2,500',
+    value: '₹2,599',
     unit: '/ Sq. Ft.',
     description: 'Transparent, Grade-A Turnkey Construction',
     icon: 'rupee',
@@ -70,7 +70,7 @@ export const LEADERS = [
     name: 'AV Murugan',
     role: 'Founder · Chief Executive & Managing Director',
     bio: "Spearheading the firm's strategic construction footprint, onsite safety standards, and civil engineering execution since 2019, upholding uncompromised material quality and lifetime structural durability.",
-    credentials: ['20+ Structures Executed', 'Civil Planning Head'],
+    credentials: ['25+ Structures Executed', 'Civil Planning Head'],
     image:
       'https://lh3.googleusercontent.com/aida-public/AB6AXuBQZwngwvjSW8n8-u7CgMhbrl9AW-f1niZxkAGFDlLRLc1xF11UeJxmpzyiIgfDOP2s_d9FqhgUVuUL3RG0kvmFtwMaudvLdqYxZSboaW0p5rh5srftZAXg25VeadD2RnX86B-ptc0fcoraho57DXKiAhVfp3Sp2KRDluB6TrsNGc559KjaX25i1A9VGtswYuJ_t3NZx7fhnedWRyA8Tjs8ysKU4p6hH_ZHR_2NiWYH',
     imageAlt:
@@ -144,7 +144,7 @@ export const SERVICES: ServiceItem[] = [
     description:
       'Full-scale civil construction for luxury independent villas, multi-family residences, and commercial complexes. Soil testing, structural design, RCC framing, and masonry executed with unyielding precision.',
     ctaLabel: 'Book Consultation',
-    tags: ['RCC Frame', 'Turnkey Approval', '20+ Delivered'],
+    tags: ['RCC Frame', 'Turnkey Approval', '25+ Delivered'],
     image:
       'https://lh3.googleusercontent.com/aida-public/AB6AXuCiF9Pm495sWG_UAbJi5g3ZSZbkQLYBu5N682GDKcPu8i_PCIBB-kbAX6RVbNJgsGc_LShKEOjoBtQk4yxgoIHvveDJpGtjOCTgr10Bx6RfnRqgVJa_JzbrE5Wran0PrCUxu77SULqQowkp--hH67wB3pKhy_4Yz9Z_e985X3Vko5Wicvjwc9_iozjYZX8OLh_IhlG0awR1wBfhuFMzeMKUjxse6PnU3jLp4WlVQpV6',
     imageAlt:
@@ -409,7 +409,7 @@ export const TRUST_PILLARS = [
   {
     title: 'Transparent Starting Price',
     description:
-      'Clear, honest baseline rates starting at ₹2,500/sq.ft with explicit material grade specifications upfront. No concealed escalation charges.',
+      'Clear, honest baseline rates starting at ₹2,599/sq.ft with explicit material grade specifications upfront. No concealed escalation charges.',
     icon: 'receipt',
   },
   {
@@ -432,30 +432,17 @@ export const TRUST_PILLARS = [
   },
 ] as const;
 
+/** Starting turnkey construction rate (₹ per sq.ft). Single source of truth for the pricing section and estimator. */
+export const STARTING_RATE_PER_SQFT = 2599;
+
 export const EXECUTION_GRADES: ExecutionGrade[] = [
   {
     id: 'essential',
     label: 'Essential',
-    rate: 2500,
+    rate: STARTING_RATE_PER_SQFT,
     summary:
       'Includes structure, standard branded fixtures, MEP lines & site supervision. Excludes interior woodworking and custom marble upgrades.',
     specs: ['Fe550D ISI Steel & 53-Grade Cement', 'Standard Vitrified Tile Flooring', 'Concealed FR Wiring & CPVC Piping'],
-  },
-  {
-    id: 'premium',
-    label: 'Premium',
-    rate: 3100,
-    summary:
-      'Enhanced architectural elevations, Burmese teak main frame, upgraded sanitary ware, and gypsum cove ceilings in living areas.',
-    specs: ['Teakwood Main Door & UPVC Windows', 'Premium Large-Format Granite / Tiles', 'Saint-Gobain Gypsum False Ceilings'],
-  },
-  {
-    id: 'luxury',
-    label: 'Luxury Villa',
-    rate: 3900,
-    summary:
-      'Bespoke architectural residence grade with Italian marble zones, smart home automation readiness, and turnkey designer interiors.',
-    specs: ['Italian Marble Living & Double-Height Finish', 'Smart Security & Concealed Profile Lighting', 'Architectural Facade Louvers & Stone Cladding'],
   },
 ];
 
@@ -514,7 +501,7 @@ export const TESTIMONIALS = [
   {
     id: 'karthikeyan',
     quote:
-      'AV Murugan Constructions handled our two-storey independent villa in Tamil Nadu. The quality of concrete, straight brick lines, and transparency in billing starting at the agreed ₹2,500 rate was exceptional. Delivered right on schedule.',
+      'AV Murugan Constructions handled our two-storey independent villa in Tamil Nadu. The quality of concrete, straight brick lines, and transparency in billing starting at the agreed ₹2,599 rate was exceptional. Delivered right on schedule.',
     name: 'Karthikeyan R.',
     context: 'Villa Owner · 2,800 Sq. Ft. Project',
     initial: 'K',
@@ -536,3 +523,14 @@ export const TESTIMONIALS = [
     initial: 'M',
   },
 ] as const;
+
+/** Business WhatsApp / phone line. Single source of truth: used by the form, the floating button, footer and contact card. */
+export const BUSINESS_PHONE_E164 = '919123521465'; // 91 = India country code, then the 10-digit mobile number
+export const BUSINESS_PHONE_DISPLAY = '+91 91235 21465';
+
+/** Link that opens WhatsApp (app on phones, WhatsApp Web on desktop) to the business number with optional prefilled text. */
+export const buildWhatsAppUrl = (text?: string) =>
+  `https://wa.me/${BUSINESS_PHONE_E164}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
+
+/** Office address, one entry per displayed line. Used by the footer and the contact card. */
+export const BUSINESS_ADDRESS_LINES = ['No: 20/19, SV Lingam Salai,', 'Vadapalani, Chennai – 600026'] as const;

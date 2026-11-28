@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Calculator, Check, Info } from 'lucide-react';
-import { EXECUTION_GRADES, type ExecutionGrade } from '../data/siteData';
+import { EXECUTION_GRADES, STARTING_RATE_PER_SQFT, type ExecutionGrade } from '../data/siteData';
 
 interface PricingEstimatorSectionProps {
   onLockEstimate: (payload: { areaSqFt: number; grade: ExecutionGrade; estimatedTotal: number }) => void;
@@ -8,10 +8,9 @@ interface PricingEstimatorSectionProps {
 
 export function PricingEstimatorSection({ onLockEstimate }: PricingEstimatorSectionProps) {
   const [areaSqFt, setAreaSqFt] = useState<number>(1800);
-  const [selectedGradeId, setSelectedGradeId] = useState<ExecutionGrade['id']>('essential');
 
-  const activeGrade =
-    EXECUTION_GRADES.find((g) => g.id === selectedGradeId) ?? EXECUTION_GRADES[0];
+  // One package: the starting turnkey rate.
+  const activeGrade = EXECUTION_GRADES[0];
   const estimatedTotal = areaSqFt * activeGrade.rate;
 
   return (
@@ -37,7 +36,7 @@ export function PricingEstimatorSection({ onLockEstimate }: PricingEstimatorSect
               </span>
               <div className="flex items-baseline gap-2 mt-2">
                 <span className="font-display text-4xl sm:text-5xl text-primary font-bold tracking-tight tabular-nums">
-                  ₹2,500
+                  ₹{STARTING_RATE_PER_SQFT.toLocaleString('en-IN')}
                 </span>
                 <span className="font-display text-lg text-on-surface-variant font-normal">
                   / sq. ft.
@@ -55,7 +54,7 @@ export function PricingEstimatorSection({ onLockEstimate }: PricingEstimatorSect
                 <Info className="w-5 h-5 text-primary shrink-0 mt-0.5" />
                 <p className="text-xs sm:text-[13px] text-on-surface-variant leading-relaxed">
                   <strong className="text-on-surface">Transparent Pricing Disclaimer:</strong>{' '}
-                  Starting price of ₹2,500/sq.ft is indicative and applies to standard residential
+                  Starting price of ₹{STARTING_RATE_PER_SQFT.toLocaleString('en-IN')}/sq.ft is indicative and applies to standard residential
                   build packages. Pricing may vary depending on architectural design complexity,
                   chosen structural materials, premium interior specifications, site soil
                   conditions, location logistics, and specialized fixtures. Final confirmed cost is
@@ -112,51 +111,25 @@ export function PricingEstimatorSection({ onLockEstimate }: PricingEstimatorSect
                   </div>
                 </div>
 
-                {/* Package Tier Selector */}
+                {/* What the starting package includes */}
                 <div>
                   <span className="text-xs sm:text-sm uppercase tracking-wider text-on-surface font-semibold block mb-2.5">
-                    Execution Grade
+                    Included in the Starting Package
                   </span>
-                  <div className="grid grid-cols-3 gap-2">
-                    {EXECUTION_GRADES.map((grade) => {
-                      const isSelected = grade.id === activeGrade.id;
-                      return (
-                        <button
-                          key={grade.id}
-                          type="button"
-                          onClick={() => setSelectedGradeId(grade.id)}
-                          className={`py-2.5 px-2 rounded-md text-center transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-primary ${
-                            isSelected
-                              ? 'bg-primary-container text-on-primary-container shadow-sm font-semibold'
-                              : 'bg-surface-container hover:bg-surface text-on-surface-variant'
-                          }`}
-                        >
-                          <span className="block text-xs uppercase tracking-wide whitespace-nowrap">
-                            {grade.label}
-                          </span>
-                          <span className="block text-[11px] font-normal tabular-nums mt-0.5">
-                            ₹{grade.rate.toLocaleString('en-IN')}/sq.ft
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
+                  <ul className="space-y-1.5 text-xs text-on-surface-variant">
+                    {activeGrade.specs.map((spec) => (
+                      <li key={spec} className="flex items-center gap-2">
+                        <Check className="w-3.5 h-3.5 text-primary shrink-0" />
+                        <span>{spec}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-
-                {/* Selected Grade Inclusions */}
-                <ul className="space-y-1.5 text-xs text-on-surface-variant">
-                  {activeGrade.specs.map((spec) => (
-                    <li key={spec} className="flex items-center gap-2">
-                      <Check className="w-3.5 h-3.5 text-primary shrink-0" />
-                      <span>{spec}</span>
-                    </li>
-                  ))}
-                </ul>
 
                 {/* Estimated Output Calculation */}
                 <div className="p-6 bg-surface rounded-xl border border-outline-variant/40">
                   <span className="text-xs font-semibold text-on-surface-variant uppercase tracking-wider block">
-                    Estimated Turnkey Budget ({activeGrade.label})
+                    Estimated Turnkey Budget
                   </span>
                   <div className="flex items-baseline gap-2 mt-1">
                     <span className="font-display text-3xl sm:text-4xl text-primary font-bold tracking-tight tabular-nums">

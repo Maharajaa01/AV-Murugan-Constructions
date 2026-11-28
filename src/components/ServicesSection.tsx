@@ -1,12 +1,10 @@
 import { ArrowRight, Check } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { SERVICES } from '../data/siteData';
+import { serviceSlug } from '../data/serviceDetails';
 import { ArchitecturalImage } from './ArchitecturalImage';
 
-interface ServicesSectionProps {
-  onSelectService: (serviceId: string) => void;
-}
-
-export function ServicesSection({ onSelectService }: ServicesSectionProps) {
+export function ServicesSection() {
   return (
     <section
       id="services-grid"
@@ -73,13 +71,12 @@ export function ServicesSection({ onSelectService }: ServicesSectionProps) {
                           </div>
                         )}
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => onSelectService(service.id)}
+                      <Link
+                        to={`/services/${serviceSlug(service.id)}`}
                         className="inline-flex items-center justify-center px-6 py-3 bg-primary-container hover:bg-primary text-on-primary-container hover:text-on-primary text-xs font-semibold uppercase tracking-wider rounded transition-colors self-start whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-fixed"
                       >
-                        {service.ctaLabel}
-                      </button>
+                        Explore our Services
+                      </Link>
                     </div>
                   </div>
                 </article>
@@ -117,14 +114,13 @@ export function ServicesSection({ onSelectService }: ServicesSectionProps) {
                       {service.description}
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => onSelectService(service.id)}
-                    className="inline-flex items-center gap-1.5 text-primary hover:text-secondary text-xs font-semibold uppercase tracking-wider self-start cursor-pointer group/btn focus-visible:outline-2 focus-visible:outline-primary rounded"
+                  <Link
+                    to={`/services/${serviceSlug(service.id)}`}
+                    className="inline-flex items-center gap-1.5 py-3 -my-3 text-primary hover:text-secondary text-xs font-semibold uppercase tracking-wider self-start cursor-pointer group/btn focus-visible:outline-2 focus-visible:outline-primary rounded"
                   >
-                    <span>{service.ctaLabel}</span>
+                    <span>Explore our Services</span>
                     <ArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-1 transition-transform" />
-                  </button>
+                  </Link>
                 </div>
               </article>
             );

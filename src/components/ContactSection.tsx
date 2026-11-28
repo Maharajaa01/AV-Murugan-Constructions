@@ -8,7 +8,7 @@ import {
   Phone,
   Send,
 } from 'lucide-react';
-import { SERVICES } from '../data/siteData';
+import { BUSINESS_ADDRESS_LINES, BUSINESS_PHONE_DISPLAY, BUSINESS_PHONE_E164, SERVICES, buildWhatsAppUrl } from '../data/siteData';
 
 export interface EnquiryPrefill {
   serviceId?: string;
@@ -56,8 +56,8 @@ export function ContactSection({ prefill }: ContactSectionProps) {
     name: string;
     serviceLabel: string;
     location: string;
+    whatsappUrl: string;
   } | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     if (!prefill) return;
@@ -100,22 +100,37 @@ export function ContactSection({ prefill }: ContactSectionProps) {
       return;
     }
 
-    setIsSubmitting(true);
     const matchedService = SERVICES.find((s) => s.id === values.service);
     const serviceLabel = matchedService
       ? `${matchedService.number}. ${matchedService.title}`
       : values.service;
 
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setSubmittedSummary({
-        name: values.name.trim(),
-        serviceLabel,
-        location: values.location.trim(),
-      });
-      setValues(INITIAL_VALUES);
-      setErrors({});
-    }, 450);
+    // Build the enquiry as a WhatsApp message to the business number.
+    const lines = [
+      'Hello AV Murugan Constructions, I would like to enquire about a project.',
+      '',
+      `*Name:* ${values.name.trim()}`,
+      `*Phone:* ${values.phone.trim()}`,
+      `*Email:* ${values.email.trim()}`,
+      `*Service:* ${serviceLabel}`,
+      `*Location:* ${values.location.trim()}`,
+    ];
+    if (values.sqft.trim()) lines.push(`*Approx. area:* ${values.sqft.trim()} sq.ft`);
+    if (prefill?.estimateSummary) lines.push(`*Estimate reference:* ${prefill.estimateSummary}`);
+    if (values.message.trim()) lines.push('', `*Requirements:*`, values.message.trim());
+    const whatsappUrl = buildWhatsAppUrl(lines.join('\n'));
+
+    // Opened directly in the click handler so browsers don't treat it as a blocked pop-up.
+    window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+
+    setSubmittedSummary({
+      name: values.name.trim(),
+      serviceLabel,
+      location: values.location.trim(),
+      whatsappUrl,
+    });
+    setValues(INITIAL_VALUES);
+    setErrors({});
   };
 
   return (
@@ -146,10 +161,10 @@ export function ContactSection({ prefill }: ContactSectionProps) {
                       Direct Consultation Phone
                     </span>
                     <a
-                      href="tel:+919443000000"
+                      href={`tel:+${BUSINESS_PHONE_E164}`}
                       className="font-display text-lg text-white hover:text-primary-fixed transition-colors font-medium tabular-nums"
                     >
-                      +91 94430 00000{' '}
+                      {BUSINESS_PHONE_DISPLAY}{' '}
                       <span className="text-xs font-sans text-primary-fixed-dim font-normal">
                         (Primary Line)
                       </span>
@@ -185,9 +200,12 @@ export function ContactSection({ prefill }: ContactSectionProps) {
                     <address className="not-italic text-sm text-inverse-on-surface/80 mt-1 leading-relaxed">
                       AV Murugan Constructions Studio
                       <br />
-                      Metro Boulevard Avenue, Phase 2
-                      <br />
-                      Tamil Nadu, India – 600001
+                      {BUSINESS_ADDRESS_LINES.map((line, i) => (
+                        <span key={line}>
+                          {i > 0 && <br />}
+                          {line}
+                        </span>
+                      ))}
                     </address>
                   </div>
                 </div>
@@ -390,14 +408,9 @@ export function ContactSection({ prefill }: ContactSectionProps) {
 
                 <button
                   type="submit"
-                  disabled={isSubmitting}
-                  className="w-full py-4 bg-primary-container hover:bg-primary disabled:opacity-70 text-on-primary-container hover:text-on-primary text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] rounded transition-colors duration-200 shadow-xl flex items-center justify-center gap-2 cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-fixed"
+                  className="w-full py-4 bg-primary-container hover:bg-primary text-on-primary-container hover:text-on-primary text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] rounded transition-colors duration-200 shadow-xl flex items-center justify-center gap-2 cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-fixed"
                 >
-                  <span>
-                    {isSubmitting
-                      ? 'Submitting Enquiry...'
-                      : 'Submit Project Blueprint Enquiry'}
-                  </span>
+                  <span>Send Enquiry on WhatsApp</span>
                   <Send className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                 </button>
 
@@ -409,13 +422,21 @@ export function ContactSection({ prefill }: ContactSectionProps) {
                     <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5" />
                     <div>
                       <p className="font-semibold">
-                        Thank you, {submittedSummary.name}. Your consultation request is logged.
+                        Thank you, {submittedSummary.name}. WhatsApp is opening with your enquiry.
                       </p>
                       <p className="text-xs text-primary-fixed/85 mt-1">
                         Scope: {submittedSummary.serviceLabel} · Location:{' '}
-                        {submittedSummary.location}. Our civil estimation team will connect with you
-                        via phone or WhatsApp within 24 hours.
+                        {submittedSummary.location}. Press <strong>Send</strong> in WhatsApp to
+                        deliver it; our team will reply there.
                       </p>
+                      <a
+                        href={submittedSummary.whatsappUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-block mt-2 text-xs font-semibold underline underline-offset-2 hover:text-white"
+                      >
+                        WhatsApp didn’t open? Tap here
+                      </a>
                     </div>
                   </div>
                 )}

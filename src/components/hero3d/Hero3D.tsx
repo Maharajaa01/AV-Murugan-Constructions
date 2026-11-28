@@ -2,33 +2,20 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { ArrowRight, Building2, Compass, IndianRupee } from 'lucide-react';
 import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import * as THREE from 'three';
 import { HERO_METRICS } from '../../data/siteData';
 import { ConstructionScene } from './ConstructionScene';
+import { INTRO_DONE_EVENT, INTRO_SEEN_KEY } from '../LogoIntroOverlay';
 import { createHeroState, RIG_H, ROOF_Y } from './heroState';
-
-gsap.registerPlugin(ScrollTrigger);
 
 interface Hero3DProps {
   onStartProject: () => void;
   onExploreProjects: () => void;
 }
 
-const CAPTIONS = [
-  { title: 'Precision from the first lift.', body: 'Verified materials, rigged and secured with zero shortcuts.' },
-  { title: 'Guided by experience.', body: '30+ years of site mastery directing every move.' },
-  { title: 'Placed. Aligned. Built to last.', body: '20+ buildings delivered across Tamil Nadu since 2019.' },
-] as const;
-
 export default function Hero3D({ onStartProject, onExploreProjects }: Hero3DProps) {
   const sectionRef = useRef<HTMLElement>(null);
-  const headRef = useRef<HTMLDivElement>(null);
-  const metricsRef = useRef<HTMLDivElement>(null);
-  const hintRef = useRef<HTMLDivElement>(null);
   const fadeRef = useRef<HTMLDivElement>(null);
-  const capRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const barRef = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(true);
 
   const S = useMemo(createHeroState, []);
@@ -37,7 +24,9 @@ export default function Hero3D({ onStartProject, onExploreProjects }: Hero3DProp
     const v = new URLSearchParams(window.location.search).get('seek');
     return v === null ? null : Number(v);
   }, []);
-  const isMobile = useMemo(() => window.matchMedia('(max-width: 767px)').matches, []);
+  // Stacked layout (copy on top, scene below) for phones AND portrait tablets; side-by-side from xl.
+  const isMobile = useMemo(() => window.matchMedia('(max-width: 1279px)').matches, []);
+  const isPhone = useMemo(() => window.matchMedia('(max-width: 767px)').matches, []);
 
   // Pause rendering while the hero is off-screen.
   useEffect(() => {
@@ -54,24 +43,17 @@ export default function Hero3D({ onStartProject, onExploreProjects }: Hero3DProp
 
     const ctx = gsap.context(() => {
       S.shiftX = isMobile ? 0 : -0.12;
-      S.shiftY = isMobile ? -0.2 : 0.04;
-      S.zoom = isMobile ? 1.5 : 1;
+      S.shiftY = isMobile ? 0.06 : 0.04;
+      S.zoom = isMobile ? 0.88 : 1;
 
+      // Live autoplay: runs by itself (~15 s) and loops, fading through the scene at each restart.
       const tl = gsap.timeline({
         defaults: { ease: 'none' },
-        paused: seek !== null,
-        scrollTrigger:
-          seek !== null
-            ? undefined
-            : {
-                trigger: section,
-                start: 'top top',
-                end: '+=280%',
-                scrub: 1,
-                pin: true,
-                anticipatePin: 1,
-              },
+        paused: true,
+        repeat: seek !== null ? 0 : -1,
+        repeatDelay: 0.9,
       });
+      tl.timeScale(0.4);
 
       const io = 'power2.inOut';
       const cam = (
@@ -114,24 +96,33 @@ export default function Hero3D({ onStartProject, onExploreProjects }: Hero3DProp
       // Beat 6 — camera lifts away, scene dissolves into the page
       cam(5.1, 0.9, [8, 13, 19], [0.5, 4, 0], 40);
 
-      // ---- overlay copy ----
-      if (headRef.current)
-        tl.to(headRef.current, { opacity: 0, y: -40, duration: 0.6, ease: 'power1.in' }, 0.35);
-      if (metricsRef.current)
-        tl.to(metricsRef.current, { opacity: 0, y: 30, duration: 0.5, ease: 'power1.in' }, 0.2);
-      if (hintRef.current) tl.to(hintRef.current, { opacity: 0, duration: 0.25 }, 0.1);
+      // dissolve through the scene so the loop restart is seamless
+      if (fadeRef.current) {
+        tl.fromTo(fadeRef.current, { opacity: 1 }, { opacity: 0, duration: 0.6, ease: 'power1.out' }, 0);
+        tl.to(fadeRef.current, { opacity: 1, duration: 0.5, ease: 'power1.in' }, 5.5);
+      }
 
-      const windows: [number, number][] = [[0.95, 2.2], [2.35, 3.9], [4.35, 5.5]];
-      capRefs.current.forEach((el, i) => {
-        if (!el) return;
-        const [a, b] = windows[i];
-        gsap.set(el, { opacity: 0, y: 24 });
-        tl.to(el, { opacity: 1, y: 0, duration: 0.35, ease: 'power2.out' }, a);
-        tl.to(el, { opacity: 0, y: -18, duration: 0.3, ease: 'power1.in' }, b);
-      });
-
-      if (barRef.current) tl.fromTo(barRef.current, { scaleX: 0 }, { scaleX: 1, duration: 6 }, 0);
-      if (fadeRef.current) tl.fromTo(fadeRef.current, { opacity: 0 }, { opacity: 1, duration: 0.7, ease: 'power1.in' }, 5.3);
+      // Play once the intro curtain lifts (immediately if it was already seen this session).
+      if (seek === null) {
+        const seen = (() => {
+          try {
+            return window.sessionStorage.getItem(INTRO_SEEN_KEY) === '1';
+          } catch {
+            return true;
+          }
+        })();
+        if (seen) {
+          tl.play();
+        } else {
+          const start = () => tl.play();
+          window.addEventListener(INTRO_DONE_EVENT, start, { once: true });
+          const failsafe = window.setTimeout(start, 3500);
+          return () => {
+            window.removeEventListener(INTRO_DONE_EVENT, start);
+            window.clearTimeout(failsafe);
+          };
+        }
+      }
 
       if (seek !== null) {
         tl.progress(Math.min(1, Math.max(0, seek / 6)));
@@ -142,136 +133,111 @@ export default function Hero3D({ onStartProject, onExploreProjects }: Hero3DProp
     return () => ctx.revert();
   }, [S, isMobile, seek]);
 
-  // keep ScrollTrigger measurements right once fonts/images settle
-  useEffect(() => {
-    const id = window.setTimeout(() => ScrollTrigger.refresh(), 600);
-    return () => window.clearTimeout(id);
-  }, []);
-
-  const shadows = !isMobile;
+  const shadows = !isPhone;
 
   return (
     <section
       id="hero"
       ref={sectionRef}
-      className="relative w-full h-screen min-h-[620px] overflow-hidden bg-[#ececee] text-inverse-surface"
+      className="relative w-full flex flex-col pt-16 xl:pt-0 xl:block xl:h-svh xl:min-h-[640px] overflow-hidden bg-[#ececee] text-inverse-surface"
     >
+      {/*
+        Layout: below xl the hero stacks (tagline & headline → animation → intro → buttons → stats) so nothing
+        covers the 3D scene. From xl the scene fills the hero and the copy/stats overlay it.
+      */}
+
       {/* 3D canvas */}
-      <div className="absolute inset-0 z-0" role="img" aria-label="Interactive 3D animation: a tower crane lifts orange construction panels onto a building under construction while a site worker guides the load">
+      <div
+        className="relative order-2 h-[48svh] min-h-[340px] max-h-[620px] xl:absolute xl:inset-0 xl:order-none xl:h-auto xl:max-h-none xl:min-h-0 z-0"
+        role="img"
+        aria-label="Live 3D animation: a tower crane lifts orange construction panels onto a building under construction while a site worker guides the load"
+      >
         <Canvas
           shadows={shadows ? 'percentage' : false}
-          dpr={[1, isMobile ? 1.5 : 2]}
+          dpr={[1, isPhone ? 1.5 : 2]}
           frameloop={visible ? 'always' : 'never'}
           camera={{ position: [S.camX, S.camY, S.camZ], fov: S.fov, near: 0.1, far: 120 }}
           gl={{ antialias: true, powerPreference: 'high-performance', toneMapping: THREE.NeutralToneMapping }}
         >
           <ConstructionScene state={S} shadows={shadows} snapCamera={seek !== null} />
         </Canvas>
-        {/* legibility wash behind the copy */}
+        {/* legibility wash behind the copy (desktop overlay only) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#ececee]/90 via-[#ececee]/30 via-40% to-transparent to-60% md:from-[#ececee]/85 md:via-[#ececee]/20 md:via-35% md:to-transparent md:to-50%"
+          className="hidden xl:block pointer-events-none absolute inset-0 bg-gradient-to-r from-[#ececee]/85 via-[#ececee]/20 via-35% to-transparent to-50%"
         />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#ececee] to-transparent md:hidden"
-        />
+        {/* fade-through used between loops */}
+        <div ref={fadeRef} aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[#ececee]" style={{ opacity: 1 }} />
       </div>
 
-      {/* copy */}
-      <div className="relative z-10 h-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 flex flex-col pt-24 md:pt-28">
-        <div ref={headRef} className="max-w-2xl flex flex-col items-start">
-          <div className="flex items-center gap-3 mb-5">
+      {/* copy + stats. `contents` below xl so the three blocks order themselves in the section's flex column. */}
+      <div className="contents xl:relative xl:z-10 xl:flex xl:flex-col xl:h-full xl:max-w-7xl xl:mx-auto xl:px-12 xl:pt-28">
+        <div className="order-1 relative z-10 px-4 sm:px-6 pt-5 pb-1 xl:p-0 max-w-2xl flex flex-col items-start">
+          <div className="flex items-center gap-3 mb-3 xl:mb-5">
             <span className="w-7 h-px bg-primary" aria-hidden="true" />
             <span className="text-xs font-semibold tracking-[0.2em] text-primary uppercase">
               Building Trust · Creating Futures · Tamil Nadu
             </span>
           </div>
 
-          <h1 className="font-display text-[clamp(2.1rem,4.6vw,4.1rem)] font-semibold text-[#17171B] tracking-tight leading-[1.06] mb-5">
-            Building your vision.{' '}
+          <h1 className="font-display text-[clamp(1.85rem,4.6vw,4.1rem)] font-semibold text-[#17171B] tracking-tight leading-[1.06] mb-1 xl:mb-5">
+            <span className="block">Building your vision.</span>
             <span className="text-primary italic font-normal block">Creating your future.</span>
           </h1>
 
-          <p className="text-base sm:text-lg text-[#3b3b42] max-w-xl font-normal mb-8 leading-relaxed">
+        </div>
+
+        {/* intro: after the animation on phones */}
+        <div className="order-3 relative z-10 px-4 sm:px-6 pt-4 xl:p-0 max-w-2xl">
+          <p className="text-[14px] leading-6 sm:text-lg sm:leading-relaxed text-[#3b3b42] max-w-xl font-normal mb-2 sm:mb-8">
             Premier turnkey builders and engineering contractors. From architectural planning and
             structural engineering to bespoke interior execution, we shape resilient living
             environments grounded in multi-generational integrity and precision.
           </p>
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 w-full sm:w-auto">
+        </div>
+
+        {/* actions: below the animation and intro on phones */}
+        <div className="order-4 relative z-10 px-4 sm:px-6 pt-3 pb-1 xl:p-0 xl:self-start flex flex-row items-stretch sm:items-center gap-2 sm:gap-4 w-full sm:w-auto">
             <button
               type="button"
               onClick={onExploreProjects}
-              className="inline-flex items-center justify-center gap-2 px-7 py-4 bg-[#17171B] hover:bg-black text-white text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] rounded shadow-xl transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className="inline-flex flex-1 sm:flex-none items-center justify-center gap-2 px-3 sm:px-7 py-3.5 sm:py-4 bg-[#17171B] hover:bg-black text-white text-[11px] sm:text-sm font-semibold uppercase tracking-[0.08em] sm:tracking-[0.14em] rounded shadow-xl transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               <span>Explore Our Projects</span>
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              <ArrowRight className="hidden sm:block w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </button>
             <button
               type="button"
               onClick={onStartProject}
-              className="inline-flex items-center justify-center px-7 py-4 rounded bg-primary-container hover:bg-primary text-on-primary-container hover:text-on-primary text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className="inline-flex flex-1 sm:flex-none items-center justify-center px-3 sm:px-7 py-3.5 sm:py-4 rounded bg-primary-container hover:bg-primary text-on-primary-container hover:text-on-primary text-[11px] sm:text-sm font-semibold uppercase tracking-[0.08em] sm:tracking-[0.14em] transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               Get a Quote
             </button>
-          </div>
-        </div>
-
-        {/* scroll captions (replace the headline as the lift progresses) */}
-        <div className="pointer-events-none absolute left-4 sm:left-6 lg:left-12 top-28 md:top-1/3 max-w-sm">
-          {CAPTIONS.map((c, i) => (
-            <div
-              key={c.title}
-              ref={(el) => {
-                capRefs.current[i] = el;
-              }}
-              className="absolute left-0 top-0 w-[min(22rem,86vw)] opacity-0"
-            >
-              <div className="flex items-center gap-3 mb-3">
-                <span className="font-display text-primary text-sm tabular-nums">0{i + 1}</span>
-                <span className="w-8 h-px bg-primary" aria-hidden="true" />
-              </div>
-              <h2 className="font-display text-2xl md:text-3xl font-semibold text-[#17171B] leading-tight mb-2">{c.title}</h2>
-              <p className="text-sm md:text-base text-[#3b3b42] leading-relaxed">{c.body}</p>
-            </div>
-          ))}
         </div>
 
         {/* metrics (existing content) */}
-        <div ref={metricsRef} className="mt-auto pb-8 md:pb-10 hidden sm:block">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-px bg-black/10 rounded-xl overflow-hidden border border-black/10 shadow-xl backdrop-blur-xl">
+        <div className="order-5 relative z-10 px-4 sm:px-6 pt-4 pb-8 xl:p-0 xl:mt-auto xl:pb-10">
+          <div className="grid grid-cols-3 gap-px bg-black/10 rounded-xl overflow-hidden border border-black/10 shadow-xl backdrop-blur-xl">
             {HERO_METRICS.map((metric) => (
-              <div key={metric.id} className="flex items-center gap-4 p-4 md:p-5 bg-[#17171B]/90">
-                <div className="w-11 h-11 rounded bg-primary-container/20 flex items-center justify-center text-primary-fixed shrink-0">
+              <div key={metric.id} className="flex items-center gap-4 p-3 sm:p-4 md:p-5 bg-[#17171B]/90">
+                <div className="hidden sm:flex w-11 h-11 rounded bg-primary-container/20 items-center justify-center text-primary-fixed shrink-0">
                   {metric.icon === 'building' && <Building2 className="w-5 h-5" />}
                   {metric.icon === 'compass' && <Compass className="w-5 h-5" />}
                   {metric.icon === 'rupee' && <IndianRupee className="w-5 h-5" />}
                 </div>
-                <div className="flex flex-col">
-                  <div className="flex items-baseline gap-1.5">
-                    <span className="font-display text-xl sm:text-2xl text-white font-bold tracking-tight tabular-nums">{metric.value}</span>
-                    <span className="text-[11px] text-primary-fixed-dim uppercase tracking-wider font-medium">{metric.unit}</span>
+                <div className="flex flex-col min-w-0">
+                  <div className="flex flex-col sm:flex-row sm:items-baseline gap-0 sm:gap-1.5">
+                    <span className="font-display text-lg sm:text-2xl text-white font-bold tracking-tight tabular-nums leading-tight">{metric.value}</span>
+                    <span className="text-[9px] sm:text-[11px] text-primary-fixed-dim uppercase tracking-wider font-medium leading-tight">{metric.unit}</span>
                   </div>
-                  <span className="text-xs text-inverse-on-surface/75 mt-0.5">{metric.description}</span>
+                  <span className="hidden sm:inline text-xs text-inverse-on-surface/75 mt-0.5">{metric.description}</span>
                 </div>
               </div>
             ))}
           </div>
         </div>
       </div>
-
-      {/* scroll hint + progress */}
-      <div ref={hintRef} className="absolute z-10 bottom-4 left-1/2 -translate-x-1/2 text-[10px] uppercase tracking-[0.3em] text-[#3b3b42] flex flex-col items-center gap-2 sm:hidden">
-        Scroll
-        <span className="w-px h-6 bg-primary animate-pulse" />
-      </div>
-      <div className="absolute z-10 left-0 right-0 bottom-0 h-[3px] bg-black/5">
-        <div ref={barRef} className="h-full origin-left bg-primary-container scale-x-0" />
-      </div>
-
-      {/* hand-off into the next section */}
-      <div ref={fadeRef} aria-hidden="true" className="pointer-events-none absolute inset-0 z-20 bg-surface opacity-0" />
     </section>
   );
 }

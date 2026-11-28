@@ -59,7 +59,7 @@ export function PortfolioSection({ onInspectProject }: PortfolioSectionProps) {
                   aria-selected={isSelected}
                   type="button"
                   onClick={() => setActiveFilter(tab.id)}
-                  className={`px-4 py-2 rounded-md text-xs font-semibold uppercase tracking-wider transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-primary ${
+                  className={`px-4 py-2.5 min-h-10 rounded-md text-xs font-semibold uppercase tracking-wider transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-primary ${
                     isSelected
                       ? 'bg-surface text-on-surface shadow-sm'
                       : 'text-on-surface-variant hover:text-on-surface'

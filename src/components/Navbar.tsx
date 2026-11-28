@@ -44,7 +44,7 @@ export function Navbar({ onNavigate }: NavbarProps) {
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-inverse-surface/95 backdrop-blur-xl border-b border-primary-container/25">
-      <div className="h-16 md:h-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 flex items-center justify-between gap-8">
+      <div className="h-16 md:h-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 flex items-center justify-between gap-4 sm:gap-8">
         {/* Zone 1: Single-line Brand Mark */}
         <a
           href="#hero"
@@ -52,16 +52,25 @@ export function Navbar({ onNavigate }: NavbarProps) {
             e.preventDefault();
             handleLinkClick('hero');
           }}
-          className="flex items-center gap-3 whitespace-nowrap shrink-0 group focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-fixed rounded"
+          className="flex items-center gap-3 whitespace-nowrap min-w-0 group focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-fixed rounded"
         >
           <BrandEmblem className="w-10 h-10 md:w-11 md:h-11 shrink-0 transition-transform duration-200 group-hover:scale-105" />
-          <span className="font-display text-base sm:text-lg font-semibold tracking-wider text-inverse-on-surface uppercase whitespace-nowrap shrink-0">
+          {/* Phones: two-line brand keeps the menu button on screen */}
+          <span className="sm:hidden flex flex-col leading-none">
+            <span className="font-display text-base font-semibold tracking-wider text-inverse-on-surface uppercase">
+              AV Murugan
+            </span>
+            <span className="font-display text-[10px] tracking-[0.3em] text-primary-fixed-dim uppercase mt-1">
+              Constructions
+            </span>
+          </span>
+          <span className="hidden sm:inline font-display text-lg font-semibold tracking-wider text-inverse-on-surface uppercase whitespace-nowrap shrink-0">
             AV Murugan Constructions
           </span>
         </a>
 
         {/* Zone 2: 5 Concise Single-Line Nav Links */}
-        <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-7">
+        <nav aria-label="Primary Navigation" className="hidden xl:flex items-center gap-7">
           {NAV_LINKS.map((link) => {
             const isActive = activeSection === link.target;
             return (
@@ -99,7 +108,7 @@ export function Navbar({ onNavigate }: NavbarProps) {
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded text-inverse-on-surface hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-primary-fixed"
+            className="xl:hidden inline-flex items-center justify-center w-11 h-11 rounded text-inverse-on-surface hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-primary-fixed"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -108,7 +117,7 @@ export function Navbar({ onNavigate }: NavbarProps) {
 
       {/* Mobile Navigation Drawer */}
       {mobileOpen && (
-        <div className="lg:hidden bg-inverse-surface border-t border-primary-container/20 px-6 py-5">
+        <div className="xl:hidden bg-inverse-surface border-t border-primary-container/20 px-6 py-5 max-h-[calc(100svh-4rem)] overflow-y-auto">
           <nav aria-label="Mobile Navigation" className="flex flex-col gap-2">
             {NAV_LINKS.map((link) => (
               <a

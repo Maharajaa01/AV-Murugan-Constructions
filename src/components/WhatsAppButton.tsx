@@ -1,4 +1,5 @@
 import { MessageCircle } from 'lucide-react';
+import { buildWhatsAppUrl } from '../data/siteData';
 
 export function WhatsAppButton() {
   return (
@@ -7,7 +8,7 @@ export function WhatsAppButton() {
         Consult via WhatsApp
       </div>
       <a
-        href="https://wa.me/919443000000"
+        href={buildWhatsAppUrl('Hello AV Murugan Constructions, I would like to book a consultation.')}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="WhatsApp Consultation"
