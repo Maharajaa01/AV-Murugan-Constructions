@@ -12,7 +12,7 @@ import { serviceSlug } from './serviceDetails';
  *  - useSeo()        → per-page title / description / canonical / JSON-LD at runtime
  * Set VITE_SITE_URL (Vercel → Settings → Environment Variables) to override the domain.
  */
-export const DEFAULT_SITE_URL = 'https://avmuruganconstructions.in';
+export const DEFAULT_SITE_URL = 'https://www.avmuruganconstructions.in';
 
 export const SITE_NAME = 'AV Murugan Constructions';
 
