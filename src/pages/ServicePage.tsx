@@ -5,6 +5,8 @@ import { ArchitecturalImage } from '../components/ArchitecturalImage';
 import { ContactSection, type EnquiryPrefill } from '../components/ContactSection';
 import { SERVICES } from '../data/siteData';
 import { SERVICE_DETAILS, serviceSlug } from '../data/serviceDetails';
+import { DEFAULT_KEYWORDS, SITE_NAME } from '../data/seo';
+import { siteUrl, useSeo } from '../hooks/useSeo';
 
 export default function ServicePage() {
   const { slug } = useParams<{ slug: string }>();
@@ -19,10 +21,41 @@ export default function ServicePage() {
   const others = useMemo(() => SERVICES.filter((s) => s.id !== service?.id), [service?.id]);
 
   useEffect(() => {
-    if (!service) return;
-    document.title = `${service.title} | AV Murugan Constructions`;
-    setPrefill({ serviceId: service.id });
+    if (service) setPrefill({ serviceId: service.id });
   }, [service]);
+
+  const pagePath = service ? `/services/${serviceSlug(service.id)}` : '/';
+  const pageUrl = `${siteUrl}${pagePath}`;
+  useSeo({
+    title: detail?.seo.title ?? SITE_NAME,
+    description: detail?.seo.description ?? '',
+    keywords: [...(detail?.seo.keywords ?? []), ...DEFAULT_KEYWORDS.slice(0, 4)],
+    path: pagePath,
+    jsonLd:
+      service && detail
+        ? [
+            {
+              '@context': 'https://schema.org',
+              '@type': 'Service',
+              name: service.title,
+              description: detail.seo.description,
+              url: pageUrl,
+              serviceType: service.title,
+              areaServed: [{ '@type': 'City', name: 'Chennai' }, { '@type': 'State', name: 'Tamil Nadu' }],
+              provider: { '@type': 'GeneralContractor', '@id': `${siteUrl}/#business`, name: SITE_NAME },
+            },
+            {
+              '@context': 'https://schema.org',
+              '@type': 'BreadcrumbList',
+              itemListElement: [
+                { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl}/` },
+                { '@type': 'ListItem', position: 2, name: 'Services', item: `${siteUrl}/#services-grid` },
+                { '@type': 'ListItem', position: 3, name: service.title, item: pageUrl },
+              ],
+            },
+          ]
+        : undefined,
+  });
 
   if (!service || !detail) return <Navigate to="/" replace />;
 

@@ -3,7 +3,16 @@
  * Keyed by SERVICES[].id. Title, image and short description come from siteData.ts.
  * Content is drawn from what the site already states about each trade.
  */
+export interface ServiceSeo {
+  /** <title> — keep under ~60 characters. */
+  title: string;
+  /** Meta description — keep under ~160 characters. */
+  description: string;
+  keywords: string[];
+}
+
 export interface ServiceDetail {
+  seo: ServiceSeo;
   /** One-line promise shown under the page title. */
   tagline: string;
   overview: string[];
@@ -16,6 +25,11 @@ export const serviceSlug = (id: string) => id.replace(/_/g, '-');
 
 export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
   building_construction: {
+    seo: {
+      title: "House & Building Construction in Chennai | AV Murugan",
+      description: "Turnkey house, villa and commercial building construction in Chennai from ₹2,599/sq.ft. RCC framing, Fe550D steel, transparent BOQ. Get a free quote.",
+      keywords: ["house construction in Chennai", "building contractors in Chennai", "villa construction Chennai", "turnkey construction Chennai", "construction cost per sq ft Chennai", "RCC building contractors", "residential construction Vadapalani", "commercial building construction Chennai"],
+    },
     tagline: 'Turnkey civil construction, from soil test to key handover.',
     overview: [
       'We build independent villas, multi-family residences and commercial buildings as a single accountable team: soil testing, structural design coordination, RCC framing and masonry, all executed under one roof.',
@@ -44,6 +58,11 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     ],
   },
   interior_decoration: {
+    seo: {
+      title: "Interior Designers & Decorators in Chennai | AV Murugan",
+      description: "Bespoke home interiors in Chennai: teakwood joinery, modular kitchens, stone cladding and Vastu layouts, backed by 30+ years of woodcraft. Free consultation.",
+      keywords: ["interior designers in Chennai", "interior decorators Vadapalani", "home interior design Chennai", "luxury interiors Chennai", "modular kitchen Chennai", "Vastu interior design", "teakwood furniture Chennai", "turnkey interiors Chennai"],
+    },
     tagline: 'Three decades of woodcraft, shaped into the way you live.',
     overview: [
       'Our interior work grows out of more than thirty years of carpentry and finishing heritage. We design and build custom furniture, cladding, lighting and layouts as one coordinated scheme rather than a patchwork of subcontractors.',
@@ -72,6 +91,11 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     ],
   },
   security_services: {
+    seo: {
+      title: "CCTV & Security Automation in Chennai | AV Murugan",
+      description: "CCTV networks, smart video door phones and biometric access control for homes and buildings in Chennai, planned with the building for clean concealed wiring.",
+      keywords: ["CCTV installation Chennai", "security system for home Chennai", "video door phone Chennai", "biometric access control Chennai", "home automation Chennai", "perimeter security Chennai"],
+    },
     tagline: 'Protection built into the property, not bolted on afterwards.',
     overview: [
       'We plan security alongside the building shell, so cabling, conduits and mounting points are concealed from day one instead of being retrofitted through finished walls.',
@@ -99,6 +123,11 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     ],
   },
   property_maintenance: {
+    seo: {
+      title: "Property Maintenance & Waterproofing in Chennai | AV Murugan",
+      description: "Structural audits, roof waterproofing, sump care and civil restoration for homes and buildings in Chennai. Prevent leaks and protect your property's value.",
+      keywords: ["property maintenance Chennai", "waterproofing contractors Chennai", "terrace waterproofing Chennai", "building repair Chennai", "structural audit Chennai", "civil restoration Chennai"],
+    },
     tagline: 'Preventative care that protects your asset’s value.',
     overview: [
       'Buildings last longest when problems are found early. Our maintenance work covers structural audits, waterproofing and civil restoration, carried out by the same crews who understand how the structure was built.',
@@ -126,6 +155,11 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     ],
   },
   painting_works: {
+    seo: {
+      title: "Painting Contractors in Chennai | AV Murugan Constructions",
+      description: "Weather-proof exterior coats, smooth interior emulsions, Venetian plaster and PU wood finishes in Chennai. Skilled finishers, neat results.",
+      keywords: ["painting contractors Chennai", "house painting Chennai", "exterior painting Chennai", "Venetian plaster Chennai", "interior wall painting Chennai", "wood polish PU coating Chennai"],
+    },
     tagline: 'Durable coats and artisan textures, finished by hand.',
     overview: [
       'From weather-proof exterior systems to ultra-smooth interior emulsions, painting is where a building finally looks finished, and where preparation matters most.',
@@ -153,6 +187,11 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     ],
   },
   false_ceiling: {
+    seo: {
+      title: "False Ceiling Contractors in Chennai | AV Murugan",
+      description: "Saint-Gobain gypsum false ceilings, cove lighting and acoustic ceilings for homes and home theatres in Chennai. Coordinated with electrical and A/C plans.",
+      keywords: ["false ceiling contractors Chennai", "gypsum false ceiling Chennai", "Saint-Gobain false ceiling Chennai", "cove lighting ceiling Chennai", "home theatre acoustic ceiling Chennai", "wooden ceiling design Chennai"],
+    },
     tagline: 'Clean lines, concealed light and quieter rooms.',
     overview: [
       'A well-designed ceiling shapes how a room feels. We build gypsum false ceiling systems with seamless cove-lighting channels and timber details, and acoustic treatments where sound matters.',
@@ -180,6 +219,11 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     ],
   },
   wood_works: {
+    seo: {
+      title: "Carpenters & Teakwood Joinery in Chennai | AV Murugan",
+      description: "Teakwood doors, BWR ply modular wardrobes, fluted panelling, vanities and custom furniture made by master carpenters in Chennai. Free site visit.",
+      keywords: ["carpenters in Chennai", "teakwood door frames Chennai", "modular wardrobe Chennai", "custom furniture Chennai", "wood panelling Chennai", "woodwork contractors Chennai"],
+    },
     tagline: 'Solid timber and precision joinery, built to be lived with.',
     overview: [
       'Woodwork is our oldest craft. We build teakwood door frames, modular wardrobes, panelling, vanities and bespoke furniture in controlled workshop conditions, then fit them on site.',
@@ -207,6 +251,11 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     ],
   },
   electrical_works: {
+    seo: {
+      title: "Electrical Contractors in Chennai | AV Murugan Constructions",
+      description: "Concealed fire-retardant wiring, surge protection, load distribution, smart-home modules and inverter backup for new buildings in Chennai.",
+      keywords: ["electrical contractors Chennai", "house wiring Chennai", "concealed wiring Chennai", "smart home electrical Chennai", "inverter backup installation Chennai", "electrical works for new construction Chennai"],
+    },
     tagline: 'Safe, concealed power with room to grow.',
     overview: [
       'Electrical work is planned with the building so that wiring is concealed, loads are balanced and the system can take on automation later without opening walls.',
@@ -235,6 +284,11 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     ],
   },
   plumbing_works: {
+    seo: {
+      title: "Plumbing Contractors in Chennai | AV Murugan Constructions",
+      description: "Concealed CPVC/UPVC plumbing, rainwater harvesting, solar water heater loops and pressure-tested sanitary installation for buildings in Chennai.",
+      keywords: ["plumbing contractors Chennai", "CPVC plumbing Chennai", "rainwater harvesting Chennai", "solar water heater installation Chennai", "sanitary ware installation Chennai", "water engineering Chennai"],
+    },
     tagline: 'Concealed, pressure-tested water systems that stay leak-free.',
     overview: [
       'We lay heavy-grade CPVC and UPVC pipework behind finished surfaces, then pressure-test every line before it is covered, so leaks are found when they are cheap to fix.',

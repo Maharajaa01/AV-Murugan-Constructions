@@ -11,6 +11,8 @@ import { ServicesSection } from '../components/ServicesSection';
 import { TestimonialsSection } from '../components/TestimonialsSection';
 import { TrustSection } from '../components/TrustSection';
 import type { ExecutionGrade, PortfolioProject } from '../data/siteData';
+import { DEFAULT_DESCRIPTION, DEFAULT_KEYWORDS, DEFAULT_TITLE } from '../data/seo';
+import { useSeo } from '../hooks/useSeo';
 
 export default function HomePage() {
   const location = useLocation();
@@ -21,9 +23,7 @@ export default function HomePage() {
     document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, []);
 
-  useEffect(() => {
-    document.title = 'AV Murugan Constructions | Bespoke Architectural & Construction Craftsmanship';
-  }, []);
+  useSeo({ title: DEFAULT_TITLE, description: DEFAULT_DESCRIPTION, keywords: DEFAULT_KEYWORDS, path: '/' });
 
   // Arriving from another page (e.g. a service page) with a section to scroll to.
   useEffect(() => {
